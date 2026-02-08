@@ -1,0 +1,35 @@
+// This tsconfig file is specifically responsible for the Renderer process (your React app).
+{
+  "compilerOptions": {
+    "composite": true,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "types": ["vite/client"],
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx", // It allows you to write .tsx files without having to import React at the top of every single file. The compiler will handle the transformation automatically.
+
+    /* Linting */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true
+  },
+  "include": [
+  "src/renderer/src",   /* Your React components */
+  "src/shared",         /* Shared constants/types for POS logic */
+  "src/renderer/env.d.ts", /* Global type definitions */
+  "electron.vite.config.ts"      /* The config file itself */
+]
+}

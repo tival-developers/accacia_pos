@@ -1,0 +1,20 @@
+<!-- foundational entry point for my entire user interface: file loaded by elecron in main.js file -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';"
+    />
+    <title>Accacia POS</title>
+  </head>
+  <body>
+    <div id="root"></div>
+  <!-- trigger the Vite engine to compile your TypeScript/React code on the fly and "inject" it into the page -->
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+my-pos-app/
+├── src/
+│   ├── main/             # The "Brain" (Node.js)
+│   │   ├── index.ts      # Entry point for Electron
+│   │   ├── hardware/     # Printer & Scanner logic
+│   │   └── db/           # SQLite connection and migrations
+│   │
+│   ├── preload/          # The "Bridge"
+│   │   └── index.ts      # Exposes APIs to React safely via contextBridge
+│   │
+│   ├── renderer/         # The "UI" (React + Vite)
+│   │   ├── src/
+│   │   │   ├── components/  # Reusable UI (Buttons, Inputs)
+│   │   │   ├── features/    # Business logic (Cart, Checkout, Inventory)
+│   │   │   ├── hooks/       # Custom hooks (e.g., useScanner)
+│   │   │   ├── store/       # Zustand or Redux slices
+│   │   │   └── types/       # TypeScript interfaces
+│   │   ├── index.html
+│   │   └── main.tsx
+│   │
+│   └── shared/           # Common Types/Constants
+│       └── constants.ts  # Shared IPC channel names (e.g., "PRINT_RECEIPT")
+├── resources/            # Icons and static assets for the installer
+├── electron-builder.yml  # Packaging configuration
+└── vite.config.ts        # Vite configuration
