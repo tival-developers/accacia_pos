@@ -1,0 +1,60 @@
+Accacia Systems POS License Agreement
+====================================
+
+Copyright (c) 2026 Accacia Systems. All rights reserved.
+
+IMPORTANT: PLEASE READ THIS LICENSE CAREFULLY BEFORE USING THIS SOFTWARE.
+
+1. DEFINITIONS
+--------------
+"Software" refers to the Accacia Systems Point of Sale (POS) application, including all associated files, documentation, and updates.
+
+"User" refers to any individual or entity using the Software.
+
+2. LICENSE GRANT
+----------------
+Accacia Systems grants the User a limited, non-exclusive, non-transferable, non-sublicensable license to use the Software solely for internal business operations.
+
+3. RESTRICTIONS
+---------------
+The User SHALL NOT:
+
+- Copy, modify, or distribute the Software without written permission.
+- Reverse engineer, decompile, or disassemble the Software.
+- Resell, lease, or sublicense the Software.
+- Use the Software for illegal or unauthorized purposes.
+
+4. OWNERSHIP
+------------
+The Software is licensed, not sold. All rights, title, and interest in the Software remain with Accacia Systems.
+
+5. SUPPORT AND UPDATES
+----------------------
+Support, updates, and maintenance are provided at the sole discretion of Accacia Systems and may require a valid service agreement.
+
+6. TERMINATION
+--------------
+This license is effective until terminated. It will terminate automatically if the User fails to comply with any terms of this Agreement.
+
+Upon termination, the User must stop using and delete all copies of the Software.
+
+7. DISCLAIMER OF WARRANTY
+-------------------------
+The Software is provided "AS IS" without warranty of any kind.
+
+Accacia Systems disclaims all warranties, whether express or implied, including but not limited to merchantability and fitness for a particular purpose.
+
+8. LIMITATION OF LIABILITY
+--------------------------
+In no event shall Accacia Systems be liable for any damages arising out of the use or inability to use the Software.
+
+9. GOVERNING LAW
+----------------
+This Agreement shall be governed by and interpreted in accordance with the laws of Kenya.
+
+10. CONTACT
+-----------
+For licensing inquiries, contact:
+
+Accacia Systems
+Email: support@accacia.systems

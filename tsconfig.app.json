@@ -18,6 +18,12 @@
     "noEmit": true,
     "jsx": "react-jsx", // It allows you to write .tsx files without having to import React at the top of every single file. The compiler will handle the transformation automatically.
 
+    /* Shadcn Path Mapping (ADD THIS) */
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/renderer/src/*"]
+    },
+
     /* Linting */
     "strict": true,
     "noUnusedLocals": true,
@@ -30,6 +36,7 @@
   "src/renderer/src",   /* Your React components */
   "src/shared",         /* Shared constants/types for POS logic */
   "src/renderer/env.d.ts", /* Global type definitions */
-  "electron.vite.config.ts"      /* The config file itself */
+  "electron.vite.config.ts" ,     /* The config file itself */
+  "src/preload/index.d.ts"
 ]
 }

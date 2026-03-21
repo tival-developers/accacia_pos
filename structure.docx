@@ -23,3 +23,41 @@ my-pos-app/
 ├── resources/            # Icons and static assets for the installer
 ├── electron-builder.yml  # Packaging configuration
 └── vite.config.ts        # Vite configuration
+
+#electron processses
+-main process
+-renderer process
+
+
+#main process
+roles: 
+    A. Window Management
+-single main process, which acts as the application's entry point.
+-runs in a Node.js environment, meaning it has the ability to require modules and use all of Node.js APIs.
+-its primary purpose is to create and manage application windows with the BrowserWindow module.
+-Each instance of the BrowserWindow class creates an application window that loads a web page in a separate renderer process.
+You can interact with this web content from the main process using the window's webContents object. 
+-webContents is an EventEmitter. It is responsible for rendering and controlling a web page and is a property of the BrowserWindow object.
+-EventEmitter is a core class in the Node.js events module that provides the foundation for its event-driven architecture.
+ It implements the publisher-subscriber pattern, allowing objects to emit named events that trigger registered listener functions (callbacks). 
+-When a BrowserWindow instance is destroyed, its corresponding renderer process gets terminated as well.
+    B. lifecycle control
+-controls your application's lifecycle through Electron's app module.
+This module provides a large set of events and methods that you can use to add custom application behavior 
+(for instance, programmatically quitting your application, modifying the application dock, or showing an About panel).
+
+#The renderer process
+-Each Electron app spawns a separate renderer process for each open BrowserWindow
+-As its name implies, a renderer is responsible for rendering web content.
+
+Preload scripts
+- it enables your renderer process user interfaces to interact with Node.js and Electron's native desktop functionality
+-contain code that executes in a renderer process before its web content begins loading.
+These scripts run within the renderer context, but are granted more privileges by having access to Node.js APIs
+-A preload script can be attached to the main process in the BrowserWindow constructor's webPreferences option.
+Because the preload script shares a global Window interface with the renderers and can access Node.js APIs, 
+it serves to enhance your renderer by exposing arbitrary APIs in the window global that your web contents can then consume.
+Although preload scripts share a window global with the renderer they're attached to, 
+you cannot directly attach any variables from the preload script to window because of the contextIsolation default.
+-Context Isolation means that preload scripts are isolated from the renderer's main world to avoid leaking any privileged APIs into your web content's code.
+Instead, use the contextBridge module to accomplish this securely:

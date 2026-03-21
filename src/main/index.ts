@@ -1,106 +1,165 @@
-import { app, BrowserWindow, ipcMain, shell } from 'electron'
-import { join } from 'path'
+import 'dotenv/config'
+import { app, BrowserWindow, session, shell } from 'electron'
+import { join, resolve } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
-import Database from 'better-sqlite3'
+import { registerProductsHandlers } from './db/handlers/products_handlers'
+import { setupImageHandlers } from './db/handlers/image_upload'
+import { setupSync } from './db/sync'
+import { registerOrdersHandlers } from './db/handlers/orders_handlers'
+import { registerUsersHandlers } from './db/handlers/users_handlers'
+import { registerSupplierHandlers } from './db/handlers/suppliers_handlers'
+import { registerCategoryHandlers } from './db/handlers/categories_handlers'
+import { registerCustomerHandlers } from './db/handlers/customer_handlers'
+import { initDB } from './db'
+import { registerExpenseHandlers } from './db/handlers/expenses_handler'
+import { registerAnalyticsHandlers } from './db/handlers/analytics'
+import { registerPrinterSettingsHandlers } from './hardware/thermal'
+import { seedDefaultAdmin } from './db/handlers/rootAdmin'
+import { connectivityHandlers } from './hardware/connection_handler'
+import { registerLicensingHandlers } from './api/license'
 
-/**
- * 1. DATABASE INITIALIZATION
- * ------------------------------------------------------------------
- * In development, we use the 'resources' folder in the root.
- * In production, we use the 'userData' folder so sales data persists.
- */
-const dbPath = is.dev 
-  ? join(import.meta.dirname, '../../resources/accacia.db')
-  : join(app.getPath('userData'), 'accacia.db')
+/* ------------------------------------------------------------------ */
+/* ENV VALIDATION */
+/* ------------------------------------------------------------------ */
 
-const db = new Database(dbPath)
-db.pragma('journal_mode = WAL') // High performance mode for POS transactions
+//const COUCHDB_URL = process.env.COUCHDB_URL
+const COUCHDB_URL = process.env.MAIN_VITE_COUCHDB_URL
 
-// Initialize your tables
-db.exec(`
-  CREATE TABLE IF NOT EXISTS products (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    price REAL NOT NULL,
-    stock INTEGER DEFAULT 0
-  )
-`)
+if (!COUCHDB_URL) {
+  throw new Error('❌ Missing required env var: COUCHDB_URL')
+}
 
-/**
- * 2. WINDOW MANAGEMENT
- * ------------------------------------------------------------------
- */
-function createWindow(): void {
-  const mainWindow = new BrowserWindow({
+/* ------------------------------------------------------------------ */
+/* WINDOW REGISTRY (Multi-window ready) */
+/* ------------------------------------------------------------------ */
+
+const windows = new Set<BrowserWindow>()
+
+function registerWindow(window: BrowserWindow) {
+  windows.add(window)
+  window.on('closed', () => windows.delete(window))
+}
+
+/* ------------------------------------------------------------------ */
+/* WINDOW FACTORY */
+/* ------------------------------------------------------------------ */
+
+function createMainWindow(): BrowserWindow {
+  const window = new BrowserWindow({
     width: 1024,
     height: 768,
     show: false,
     autoHideMenuBar: true,
-    // Note: Path goes up twice from /out/main to reach /resources
     icon: join(import.meta.dirname, '../../resources/icon.png'),
     webPreferences: {
-      preload: join(import.meta.dirname, '../preload/index.mjs'),
-      sandbox: false,
+      preload: resolve(import.meta.dirname, '../preload/index.mjs'),
       contextIsolation: true,
-      nodeIntegration: false
-    }
+      nodeIntegration: false,
+      sandbox: false, // required for current preload IPC pattern
+    },
   })
 
-  mainWindow.on('ready-to-show', () => {
-    mainWindow.show()
+  registerWindow(window)
+
+  window.once('ready-to-show', () => {
+    window.show()
   })
 
-  // Security: Open external links (like manual/help) in system browser
-  mainWindow.webContents.setWindowOpenHandler((details) => {
-    shell.openExternal(details.url)
+  window.webContents.setWindowOpenHandler(({ url }) => {
+    shell.openExternal(url)
     return { action: 'deny' }
   })
 
-  // HMR for dev server, or local file for production
-  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
-    mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
+  if (is.dev && process.env.ELECTRON_RENDERER_URL) {
+    window.loadURL(process.env.ELECTRON_RENDERER_URL)
   } else {
-    mainWindow.loadFile(join(import.meta.dirname, '../renderer/index.html'))
+    window.loadFile(join(import.meta.dirname, '../renderer/index.html'))
+  }
+
+  return window
+}
+
+/* ------------------------------------------------------------------ */
+/* APP BOOTSTRAP */
+/* ------------------------------------------------------------------ */
+
+async function bootstrapApp(): Promise<void> {
+  try {
+    electronApp.setAppUserModelId('com.accacia.pos')
+
+    // 1. Core services
+    await initDB()
+    seedDefaultAdmin()
+
+    // 2. IPC handlers
+    registerProductsHandlers()
+    setupImageHandlers()
+    registerCategoryHandlers()
+    registerOrdersHandlers()
+    registerUsersHandlers()
+    registerSupplierHandlers()
+    registerCustomerHandlers()
+    registerExpenseHandlers()
+    registerAnalyticsHandlers()
+    registerPrinterSettingsHandlers()
+    connectivityHandlers()
+    registerLicensingHandlers()
+
+    // 3. Create initial window
+    createMainWindow()
+
+    // 4. Background sync (broadcast to ALL windows)
+    setupSync({
+      send: (channel: string, payload: unknown) => {
+        for (const window of windows) {
+          if (!window.isDestroyed()) {
+            window.webContents.send(channel, payload)
+          }
+        }
+      },
+    })
+
+    // 5. Dev shortcuts
+    app.on('browser-window-created', (_, window) => {
+      optimizer.watchWindowShortcuts(window)
+    })
+  } catch (error) {
+    console.error('❌ Fatal startup error:', error)
+    app.quit()
   }
 }
 
-/**
- * 3. IPC HANDLERS (The Bridge logic)
- * ------------------------------------------------------------------
- * These are the functions React will call to interact with the OS.
- */
-ipcMain.handle('db:get-products', () => {
-  return db.prepare('SELECT * FROM products').all()
+/* ------------------------------------------------------------------ */
+/* LIFECYCLE */
+/* ------------------------------------------------------------------ */
+
+app.whenReady().then(bootstrapApp)
+
+app.on('activate', () => {
+  if (BrowserWindow.getAllWindows().length === 0) {
+    createMainWindow()
+  }
 })
 
-ipcMain.handle('db:add-product', (_, { name, price }) => {
-  const stmt = db.prepare('INSERT INTO products (name, price) VALUES (?, ?)')
-  return stmt.run(name, price)
+/* ------------------------------------------------------------------ */
+/* LOGOUT ON QUIT */
+/* ------------------------------------------------------------------ */
+
+app.on('will-quit', () => {
+  // Clear storage for the default session
+  session.defaultSession
+    .clearStorageData({
+      storages: ['cookies', 'localstorage', 'indexdb', 'cachestorage'],
+    })
+    .then(() => {
+      console.log('Successfully cleared session data on quit')
+    })
+    .catch((err) => {
+      console.error('Failed to clear session data:', err)
+    })
 })
-
-/**
- * 4. APP LIFECYCLE
- * ------------------------------------------------------------------
- */
-app.whenReady().then(() => {
-  // Set app ID for Windows notifications
-  electronApp.setAppUserModelId('com.accacia.pos')
-
-  // F12 opens devtools automatically in dev mode
-  app.on('browser-window-created', (_, window) => {
-    optimizer.watchWindowShortcuts(window)
-  })
-
-  createWindow()
-
-  app.on('activate', function () {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
-  })
-})
-
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
-    db.close() // Important: Close SQLite connection cleanly
     app.quit()
   }
 })

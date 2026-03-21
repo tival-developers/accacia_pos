@@ -1,0 +1,100 @@
+modify the receipt to standard receipt dimensions
+search functionality in the navbar that seraches products by name
+name of cashier in the receipt and navbar
+wifi icon on the navbar
+cashier report of the day
+login system
+combo logic
+cart holding
+///
+payment moda;
+export function PaymentModal({ total, onComplete }) {
+  const [payments, setPayments] = useState<PaymentEntry[]>([]);
+  const [currentAmount, setCurrentAmount] = useState<number>(0);
+  const [selectedMethod, setSelectedMethod] = useState<string>('mpesa');
+
+  const amountPaid = payments.reduce((sum, p) => sum + p.amount, 0);
+  const remaining = total - amountPaid;
+
+  const addPayment = () => {
+    if (currentAmount <= 0) return;
+    
+    setPayments([...payments, { 
+      method: selectedMethod as any, 
+      amount: currentAmount 
+    }]);
+    
+    setCurrentAmount(0); // Reset for next part of split
+  };
+
+  return (
+    <div className="p-8 bg-white rounded-[2.5rem] w-[500px] text-slate-900">
+      <h2 className="text-2xl font-black mb-6 uppercase tracking-tight">Finalize Payment</h2>
+      
+      {/* TOTALS DISPLAY */}
+      <div className="grid grid-cols-2 gap-4 mb-8">
+        <div className="p-4 bg-slate-50 rounded-2xl">
+          <p className="text-[10px] font-bold text-slate-400 uppercase">Bill Total</p>
+          <p className="text-xl font-black">${total.toFixed(2)}</p>
+        </div>
+        <div className={`p-4 rounded-2xl ${remaining <= 0 ? 'bg-emerald-50' : 'bg-orange-50'}`}>
+          <p className="text-[10px] font-bold text-slate-400 uppercase">Remaining</p>
+          <p className={`text-xl font-black ${remaining <= 0 ? 'text-emerald-600' : 'text-orange-600'}`}>
+            ${remaining <= 0 ? '0.00' : remaining.toFixed(2)}
+          </p>
+        </div>
+      </div>
+
+      {/* PAYMENT LIST */}
+      <div className="space-y-2 mb-6">
+        {payments.map((p, i) => (
+          <div key={i} className="flex justify-between items-center p-3 bg-slate-100 rounded-xl">
+            <span className="font-bold uppercase text-xs">{p.method}</span>
+            <span className="font-black">${p.amount.toFixed(2)}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* INPUT SECTION */}
+      {remaining > 0 && (
+        <div className="space-y-4 border-t pt-6">
+          <div className="flex gap-2">
+            {['mpesa', 'cash', 'card'].map(m => (
+              <button 
+                onClick={() => setSelectedMethod(m)}
+                className={`flex-1 py-3 rounded-xl font-bold uppercase text-xs border-2 transition-all ${selectedMethod === m ? 'border-orange-500 bg-orange-50 text-orange-600' : 'border-slate-100 text-slate-400'}`}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
+          
+          <div className="flex gap-2">
+            <input 
+              type="number" 
+              value={currentAmount || ''} 
+              onChange={(e) => setCurrentAmount(Number(e.target.value))}
+              placeholder="Enter Amount"
+              className="flex-1 bg-slate-100 border-none rounded-xl px-4 py-4 font-black text-lg focus:ring-2 focus:ring-orange-500 outline-none"
+            />
+            <button 
+              onClick={addPayment}
+              className="bg-slate-900 text-white px-6 rounded-xl font-black uppercase text-xs"
+            >
+              Add
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* FINISH BUTTON */}
+      <button 
+        disabled={remaining > 0}
+        onClick={() => onComplete(payments)}
+        className="w-full mt-8 bg-emerald-500 disabled:bg-slate-200 text-white py-5 rounded-2xl font-black text-xl shadow-lg shadow-emerald-100 transition-all active:scale-95"
+      >
+        COMPLETE SALE
+      </button>
+    </div>
+  );
+}

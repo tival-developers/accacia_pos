@@ -5,7 +5,9 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   main: {
-
+    define: {
+      'import.meta.env.MAIN_VITE_COUCHDB_URL': JSON.stringify(process.env.MAIN_VITE_COUCHDB_URL)
+    }
   },
   preload: {
 
@@ -14,7 +16,7 @@ export default defineConfig({
     // Keep your path aliases synced with tsconfig.app.json
     resolve: {
       alias: {
-        '@renderer': resolve('src/renderer/src')
+        '@': resolve('src/renderer/src')
       }
     },
     base: './',
