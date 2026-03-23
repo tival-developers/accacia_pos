@@ -255,7 +255,7 @@ CheckoutProps) {
                   </div>
                 </div>
                 <Button
-                  disabled={isSaving}
+                  disabled={isSaving || items.length === 0}
                   onClick={HandleConfirmPayment}
                   className='mt-6 bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-medium'
                 >

@@ -11,7 +11,7 @@ type TypedDB = PouchDB.Database & {
 }
 // Get the path where Electron stores app data
 //app.getPath('userData'): This command asks Electron: "Where am I allowed to save my permanent files on this specific computer?"
-const dbPath = path.join(app.getPath('userData'), 'database_pos') //enables it to save files on my pc folder pos_database
+const dbPath = path.join(app.getPath('userData'), 'databa_pos') //enables it to save files on my pc folder pos_database
 
 // Initialize the database (Node version uses LevelDB on disk)
 //this command checks the dbPath. If a database is already there, it opens it. If it’s a fresh install, it creates it.

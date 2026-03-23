@@ -2,20 +2,25 @@
 import { ipcMain } from 'electron'
 import pkg from 'electron-pos-printer'
 const { PosPrinter } = pkg
-
 import type { PosPrintOptions, PosPrintData } from 'electron-pos-printer'
+import Store from 'electron-store'
+
+const store = new Store()
 
 // In Accacia POS, we default to 58mm (219px)
-let savedPrinterConfig = {
+const savedPrinterConfig = {
   printerName: '',
   width: '219px',
 }
 
-export function getSavedPrinterConfig() {
-  console.log('📦 [getSavedPrinterConfig] Current config:', savedPrinterConfig)
-  return savedPrinterConfig
-}
 
+
+export function getSavedPrinterConfig() {
+  
+  const config = store.get('printerConfig', savedPrinterConfig) as { printerName: string; width: string }
+  console.log('📦 [getSavedPrinterConfig] Retrieved from store:', config)
+  return config
+}
 export function registerPrinterSettingsHandlers() {
   console.log('🟢 [IPC] Registering printer handlers...')
 
@@ -54,14 +59,18 @@ export function registerPrinterSettingsHandlers() {
   // =========================
   ipcMain.handle('printers:save-settings', async (_, config) => {
     console.log('📨 [IPC] printers:save-settings received')
-    console.log('📥 Incoming config:', config)
-
-    savedPrinterConfig = config
-
-    console.log('✅ Printer settings updated:', savedPrinterConfig)
-
-    return { success: true }
+    
+    try {
+      // 2. Save to electron-store
+      store.set('printerConfig', config)
+      console.log('✅ Printer settings persisted to disk:', config)
+      return { success: true }
+    } catch (error) {
+      console.error('❌ Failed to save printer config:', error)
+      return { success: false, error: 'Failed to save configuration' }
+    }
   })
+  
 
   // =========================
   // PRINT TEST

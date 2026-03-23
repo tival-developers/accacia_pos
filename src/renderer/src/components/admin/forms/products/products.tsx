@@ -178,7 +178,7 @@ export function ProductForm({
           </label>
           <input
             {...register('name', { required: 'Name is required' })}
-            className='w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none'
+            className='w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none capitalize'
           />
         </div>
 

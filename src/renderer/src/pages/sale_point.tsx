@@ -37,8 +37,8 @@ export default function Homepage() {
   }
 
   return (
-    <div className='flex h-screen w-full'>
-      <div className='flex-1 overflow-auto'>
+    <div className='flex h-screen  overflow-hidden'>
+      <div className='flex-1 h-full'>
         <ProductGrid
           items={products}
           categories={categories}
@@ -49,7 +49,7 @@ export default function Homepage() {
       </div>
       
       {/* Cart */}
-      <div className='w-[95] border-l bg-white shrink-0'>
+      <div className='w-96 border-l bg-white shrink-0 h-full'>
         <CartPanel onProceed={() => setPosFlow('checkout')} />
       </div>
     </div>

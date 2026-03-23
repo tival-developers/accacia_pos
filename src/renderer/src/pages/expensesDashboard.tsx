@@ -4,6 +4,7 @@ import { ExpenseForm } from '@/components/admin/expenseForm'
 import type { Expense } from '../../../shared/types/expenses'
 import Price from '@/lib/format'
 import { useAuthStore } from '@/hooks/authStore'
+import { ScrollArea } from '@/components/ui/scroll-area'
 
 const ExpensesDashboard = () => {
   const [expenses, setExpenses] = useState<Expense[]>([])
@@ -12,7 +13,7 @@ const ExpensesDashboard = () => {
   const [searchTerm, setSearchTerm] = useState('')
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
-   const {currentUser } = useAuthStore()
+  const { currentUser } = useAuthStore()
 
   // Update fetchExpenses to use these states when called
   const fetchExpenses = useCallback(
@@ -75,7 +76,7 @@ const ExpensesDashboard = () => {
     }
   }
   return (
-    <div className='min-h-screen bg-slate-50 flex flex-col lg:flex-row p-6 gap-6 font-sans'>
+    <div className='h-full bg-slate-50 flex flex-col lg:flex-row p-6 gap-6 font-sans'>
       {/* LEFT HALF: Stats & Form */}
       <div className='w-full lg:w-1/2 flex flex-col gap-6'>
         <header>
@@ -105,8 +106,13 @@ const ExpensesDashboard = () => {
         </div>
 
         <div className='bg-white p-8 rounded-3xl border border-slate-200 shadow-sm flex-grow'>
-          {/* Pass fetchExpenses as a callback to refresh list after adding */}
-          <ExpenseForm onSubmit={handleRecordExpense} isSubmitting={isSaving} />
+          <ScrollArea className='h-[400px] p-4'>
+            {/* Pass fetchExpenses as a callback to refresh list after adding */}
+            <ExpenseForm
+              onSubmit={handleRecordExpense}
+              isSubmitting={isSaving}
+            />
+          </ScrollArea>
         </div>
       </div>
 
@@ -170,7 +176,7 @@ const ExpensesDashboard = () => {
           </div>
         </div>
 
-        <div className='flex-grow overflow-y-auto p-6'>
+        <div className='flex-grow overfl p-6'>
           <div className='flex justify-between items-center mb-4'>
             <h3 className='font-bold text-slate-800 text-lg'>
               Recent Transactions
@@ -179,47 +185,48 @@ const ExpensesDashboard = () => {
               <Loader2 className='animate-spin text-indigo-500' size={18} />
             )}
           </div>
-
-          <div className='space-y-4'>
-            {expenses.length > 0 ? (
-              expenses.map((item) => (
-                <div
-                  key={item._id}
-                  className='flex items-center justify-between p-4 hover:bg-slate-50 rounded-2xl transition-colors group'
-                >
-                  <div className='flex items-center gap-4'>
-                    <div>
-                      <h4 className='font-semibold text-slate-800'>
-                        {item.title}
-                      </h4>
-                      <p className='text-xs text-slate-400'>
-                        {item.category} • {item.date}
-                      </p>
+          <ScrollArea className='flex flex-1 p-4'>
+            <div className='space-y-4'>
+              {expenses.length > 0 ? (
+                expenses.map((item) => (
+                  <div
+                    key={item._id}
+                    className='flex items-center justify-between p-4 hover:bg-slate-50 rounded-2xl transition-colors group'
+                  >
+                    <div className='flex items-center gap-4'>
+                      <div>
+                        <h4 className='font-semibold text-slate-800'>
+                          {item.title}
+                        </h4>
+                        <p className='text-xs text-slate-400'>
+                          {item.category} • {item.date}
+                        </p>
+                      </div>
+                    </div>
+                    <div className='text-right'>
+                      <span className='font-bold text-slate-700'>
+                        <Price amount={item.amount} />
+                      </span>
+                      <button
+                        onClick={() =>
+                          window.api.expenses
+                            .deleteExpense(item._id)
+                            .then(() => fetchExpenses(searchTerm))
+                        }
+                        className='block text-[10px] text-red-400 opacity-0 group-hover:opacity-100 transition-opacity'
+                      >
+                        Delete
+                      </button>
                     </div>
                   </div>
-                  <div className='text-right'>
-                    <span className='font-bold text-slate-700'>
-                      <Price amount={item.amount} />
-                    </span>
-                    <button
-                      onClick={() =>
-                        window.api.expenses
-                          .deleteExpense(item._id)
-                          .then(() => fetchExpenses(searchTerm))
-                      }
-                      className='block text-[10px] text-red-400 opacity-0 group-hover:opacity-100 transition-opacity'
-                    >
-                      Delete
-                    </button>
-                  </div>
+                ))
+              ) : (
+                <div className='text-center py-10 text-slate-400'>
+                  No expenses found.
                 </div>
-              ))
-            ) : (
-              <div className='text-center py-10 text-slate-400'>
-                No expenses found.
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          </ScrollArea>
         </div>
       </div>
     </div>

@@ -36,6 +36,7 @@ const StaffPage: React.FC = () => {
   useEffect(() => {
     refresh(activeTab === 'inactive')
   }, [activeTab, refresh])
+  
 
   const handleEdit = (person: User, e: React.MouseEvent) => {
     e.stopPropagation()
@@ -93,6 +94,7 @@ const StaffPage: React.FC = () => {
   }, [staff, searchQuery, activeTab])
 
   const selectedStaff = staff.find((s) => s._id === selectedStaffId)
+  
 
   return (
     <div className='flex flex-1 overflow-hidden h-screen bg-slate-50'>
@@ -120,7 +122,10 @@ const StaffPage: React.FC = () => {
             (tab) => (
               <button
                 key={tab}
-                onClick={() => setActiveTab(tab)}
+                onClick={() => {
+                  setActiveTab(tab);
+                  setSelectedStaffId(null); 
+                }}
                 className={`pb-4 px-2 font-bold text-sm capitalize transition-all ${
                   activeTab === tab
                     ? 'text-orange-500 border-b-2 border-orange-500'
@@ -176,7 +181,7 @@ const StaffPage: React.FC = () => {
               <span className='text-sm font-bold text-slate-700 truncate'>
                 @{person.username}
               </span>
-              <span className='text-sm font-medium text-gray-500  truncate'>
+              <span className='text-sm font-medium text-gray-500  truncate capitalize'>
                 {' '}
                 {/* Match header span */}
                 {person.fullName}
@@ -243,7 +248,7 @@ const StaffPage: React.FC = () => {
                 <div className='w-20 h-20 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center mb-4 shadow-inner'>
                   <UserCircle size={48} />
                 </div>
-                <h4 className='text-xl font-bold text-slate-900 text-center'>
+                <h4 className='text-xl font-bold text-slate-900 text-center capitalize'>
                   {selectedStaff.fullName}
                 </h4>
                 <p className='text-sm text-gray-500'>

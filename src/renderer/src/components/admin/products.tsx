@@ -169,7 +169,9 @@ export const AdminProductGrid = ({
             setSelectedSubcategory('')
           }}
         >
-          <TabsList className='inline-flex h-14 items-center justify-start p-1.5 bg-slate-200/50 rounded-[20px] border border-slate-100 w-auto min-w-full lg:min-w-0 overflow-x-auto scrollbar-hide'>
+          <TabsList
+            className='flex w-full max-w-full flex-nowrap whitespace-nowrap h-14 items-center overflow-x-auto justify-start p-1.5 bg-slate-200/50 rounded-[20px] border border-slate-100 scrollbar-hide '
+          >
             <TabsTrigger
               value='all'
               className='rounded-[14px] h-full px-8 text-sm font-bold data-[state=active]:bg-white data-[state=active]:text-indigo-600 data-[state=active]:shadow-sm transition-all'
@@ -180,7 +182,7 @@ export const AdminProductGrid = ({
               <TabsTrigger
                 key={cat._id}
                 value={cat._id}
-                className='group rounded-[14px] h-full px-6 flex items-center gap-3 text-sm font-bold data-[state=active]:bg-white data-[state=active]:text-indigo-600 transition-all'
+                className='group rounded-[14px] h-full px-6 flex capitalize items-center gap-3 text-sm font-bold data-[state=active]:bg-white data-[state=active]:text-indigo-600 transition-all'
               >
                 {cat.name}
                 <button
@@ -217,7 +219,7 @@ export const AdminProductGrid = ({
               <button
                 key={sub._id}
                 onClick={() => setSelectedSubcategory(sub._id)}
-                className={`flex items-center gap-2 text-xs font-bold px-4 py-1.5 rounded-xl transition-all ${
+                className={`flex items-center gap-2 text-xs font-bold px-4 py-1.5 rounded-xl transition-all capitalize ${
                   selectedSubcategory === sub._id
                     ? 'bg-indigo-600 text-white shadow-md'
                     : 'text-slate-500 hover:bg-slate-100'
@@ -314,15 +316,18 @@ export const AdminProductGrid = ({
                   key={item._id}
                   onClick={() => onProductClick(item)}
                   className={`grid grid-cols-[2fr_1.5fr_1.5fr_1fr] px-8 py-5 border-b border-slate-50 transition-all cursor-pointer group items-center 
-                    ${isActive 
-                      ? 'bg-indigo-50/80 border-l-4 border-l-indigo-600 shadow-[inset_0_1px_2px_rgba(0,0,0,0,05)]' 
-                      : 'hover:bg-indigo-50/30'
+                    ${
+                      isActive
+                        ? 'bg-indigo-50/80 border-l-4 border-l-indigo-600 shadow-[inset_0_1px_2px_rgba(0,0,0,0,05)]'
+                        : 'hover:bg-indigo-50/30'
                     } 
-                    ${isDeleted ? 'opacity-60 grayscale-[0.5] text-red-600' : ''}
+                    ${
+                      isDeleted ? 'opacity-60 grayscale-[0.5] text-red-600' : ''
+                    }
                   `}
                 >
                   <div className='flex flex-col gap-1'>
-                    <span className='text-sm font-bold text-slate-700 group-hover:text-orange-600 transition-colors'>
+                    <span className='text-sm font-bold text-slate-700 group-hover:text-orange-600 transition-colors capitalize'>
                       {item.name} {item.metadata?.isDeleted && ' (Archived)'}
                     </span>
                     <span className='inline-block w-fit px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-mono font-bold text-slate-400 group-hover:bg-indigo-100 group-hover:text-indigo-400 transition-colors'>
@@ -330,7 +335,7 @@ export const AdminProductGrid = ({
                     </span>
                   </div>
 
-                  <div className='text-xs text-slate-500 font-bold'>
+                  <div className='text-xs text-slate-500 font-bold capitalize'>
                     {categories.find((c) => c._id === item.categoryId)?.name ||
                       'General'}
                   </div>

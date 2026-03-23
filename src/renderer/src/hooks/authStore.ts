@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 
 interface AuthState {
@@ -25,7 +25,10 @@ export const useAuthStore = create<AuthState>()(
       logout: () => set({ currentUser: null }),
       isAdmin: () => get().currentUser?.role ==='admin',
     }),
-    { name:' pos-auth-storage' }
+    {
+       name:' pos-auth-storage',
+       storage: createJSONStorage(() => sessionStorage),
+       }
   )
 )
 //

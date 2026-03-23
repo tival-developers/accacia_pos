@@ -12,8 +12,16 @@ import pkg from 'electron-pos-printer'
 const { PosPrinter } = pkg
 import type { PosPrintData } from 'electron-pos-printer'
 import { getSavedPrinterConfig } from '../../hardware/thermal'
+import { store } from '../../store'
+
+interface LicenseData {
+  key: string;
+  businessName: string;
+  activated: boolean;
+}
 
 export function registerOrdersHandlers() {
+  
   // 1. SAVE ORDER + ATOMIC STOCK REDUCTION
   ipcMain.handle('orders:save', async (_, orderData: Partial<Order>) => {
     console.log('📬 [IPC] received orders:save')
@@ -83,87 +91,7 @@ export function registerOrdersHandlers() {
     })
   })
 
-  // 3. FILTERED LIST (Standardized)
-  // ipcMain.handle('orders:get-filtered', async (_, filters = {}) => {
-  //   return handleResponse(async () => {
-  //     const { searchTerm, _id, startDate, endDate, status } = filters
-  //     const includeDeleted = !!filters.includeDeleted
-  //     const baseSelector = {
-  //       type: 'order', // Ensure this matches your document type
-  //       ...(_id && { _id }),
-  //       ...(status && { status }),
-  //     }
-  //     if (!includeDeleted) {
-  //       baseSelector['metadata.isDeleted'] = false
-  //     } else {
-  //       // Wide search: both true and false
-  //       // Since boolean values in PouchDB are sorted (false < true),
-  //       // $gte: false includes everything.
-  //       baseSelector['metadata.isDeleted'] = { $gte: false }
-  //     }
-  //     // 2. Handle Date Range
-  //     if (startDate && endDate) {
-  //       baseSelector.date = { $gte: startDate, $lte: endDate }
-  //     }
-
-  //     let docs: Order[] = []
-
-  //     // 3. Logic Branch: Search vs. List All
-  //     if (searchTerm && searchTerm.trim() !== '') {
-  //       const term = searchTerm.trim().toLowerCase()
-  //       const rangeEnd = term + '\uffff'
-
-  //       console.log(`🔎 Search Query: "${term}"`)
-
-  //       // Run parallel index searches
-  //       const [nameResult, orderResult] = await Promise.all([
-  //         //filter based on customer name
-  //         db
-  //           .find({
-  //             selector: {
-  //               ...baseSelector,
-  //               normCustomer: { $gte: term, $lte: rangeEnd },
-  //             },
-  //             sort: ['type', 'metadata.isDeleted', 'normCustomer'],
-  //             use_index: 'idx-customer-nameOrder',
-  //           })
-  //           .catch(() => ({ docs: [] })), // Fail-safe
-
-  //         db
-  //           //filter based on order no
-  //           .find({
-  //             selector: {
-  //               ...baseSelector,
-  //               order: { $gte: term, $lte: rangeEnd },
-  //             },
-  //             sort: ['type', 'metadata.isDeleted', 'orderNumber'],
-  //             use_index: 'idx-order-no',
-  //           })
-  //           .catch(() => ({ docs: [] })),
-  //       ])
-
-  //       // Deduplicate using a Map
-  //       const combined = [...nameResult.docs, ...orderResult.docs]
-  //       const uniqueMap = new Map(combined.map((d: any) => [d._id, d]))
-  //       docs = Array.from(uniqueMap.values()) as unknown as Order[]
-  //     } else {
-  //       // Fetch default list
-  //       console.log('ℹ️ Fetching full list.')
-  //       const result = await db.find({
-  //         selector: baseSelector,
-  //         sort: ['type', 'metadata.isDeleted', 'date'],
-  //         use_index: 'idx-order-list',
-  //       })
-  //       docs = result.docs as unknown as Order[]
-  //     }
-
-  //     return docs.sort(
-  //       (a, b) =>
-  //         new Date(b.metadata?.createdAt || 0).getTime() -
-  //         new Date(a.metadata?.createdAt || 0).getTime()
-  //     )
-  //   })
-  // })
+  
   ipcMain.handle('orders:get-filtered', async (_, filters = {}) => {
     return handleResponse(async () => {
       const { searchTerm, _id, startDate, endDate, status } = filters
@@ -290,6 +218,8 @@ export function registerOrdersHandlers() {
 
   // 4. PRINT RECEIPT
   ipcMain.handle('orders:print-receipt', async (_, order: Order) => {
+    const license =store.get('license') as LicenseData | undefined;
+  const businessName = license?.businessName || "Accacia POS Retailer";
     console.log('📃 Printing receipt...', order)
     const savedConfig = getSavedPrinterConfig()
     // These settings align with the 58mm (219px) option in your settings UI
@@ -306,12 +236,12 @@ export function registerOrdersHandlers() {
       // Header Section
       {
         type: 'text',
-        value: 'CASH RECEIPT',
+        value: 'SALE RECEIPT',
         style: { textAlign: 'center', fontWeight: '700' },
       },
       {
         type: 'text',
-        value: 'Shop Name:',
+        value: businessName,
         style: { textAlign: 'center', fontSize: '10px' },
       },
       {
@@ -327,7 +257,7 @@ export function registerOrdersHandlers() {
         value: `Date: ${order.date}`,
         style: { fontSize: '12px' },
       },
-      { type: 'text', value: `Served by: Admin`, style: { fontSize: '12px' } },
+      { type: 'text', value: `Served by: ${order.metadata.createdBy || 'N/A'}`, style: { fontSize: '12px' } },
       {
         type: 'text',
         value: `Order Type: In-House`,
@@ -381,7 +311,7 @@ export function registerOrdersHandlers() {
       // Barcode Implementation
       {
         type: 'barCode',
-        value: order._id,
+        value: order.orderNumber,
         width: '1px',
         height: '40px',
         displayValue: false,
@@ -403,10 +333,12 @@ export function registerOrdersHandlers() {
     try {
       await PosPrinter.print(content, options)
       return { success: true }
-    } catch (error: any) {
-      console.log('Error printing receipt:', error.message)
-      return { success: false, error: error.message }
-    }
+    }catch (error: any) {
+        console.log('❌ FULL PRINT ERROR:', error)
+        console.log('❌ STRINGIFIED:', JSON.stringify(error, null, 2))
+        return { success: false, error: error?.message || 'Unknown error' }
+      }
+    
   })
 
   // delete

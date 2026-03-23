@@ -114,7 +114,7 @@ const CashierProfilePage = () => {
         <div className='flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10 pb-6 border-b border-slate-100'>
           <div>
             <h2 className='text-2xl font-black tracking-tight'>
-              Performance Overview
+              Profile Details & Performance Overview
             </h2>
             <p className='text-slate-400 text-sm'>
               {isToday
@@ -154,7 +154,7 @@ const CashierProfilePage = () => {
                       mode='single'
                       selected={filterDate}
                       onSelect={handleDateSelect}
-                      className='rounded-lg'
+                      className='rounded-lg w-[200px]'
                     />
                   </Card>
                 </>

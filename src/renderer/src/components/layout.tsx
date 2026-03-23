@@ -35,6 +35,7 @@ import { Toaster } from 'sonner'
 import PrinterSettingsPage from '@/pages/printer'
 import { useConnectivityStore } from '@/hooks/connectityStatus'
 import { useConnectivityListener } from '@/hooks/useConnectivity'
+import { useLicense } from '@/hooks/license'
 
 interface NavItem {
   id: Module
@@ -49,6 +50,7 @@ export const Layout: React.FC = () => {
   const setModule = useUIStore((s) => s.setModule)
   const { isAdmin, currentUser } = useAuthStore()
   useConnectivityListener()
+  const businessName = useLicense((state) => state.businessName)
 
   const { isOnline, isVerifying } = useConnectivityStore()
 
@@ -154,12 +156,16 @@ export const Layout: React.FC = () => {
       />
       {/* Top Navbar */}
       <nav className='h-16 bg-white border-b flex items-center px-6 justify-between z-20'>
-        <div className='flex items-center gap-8 flex-1'>
-          <p className='font-bold text-xl rounded-full text-amber-500'>
+        <div className='flex items-center gap-8 '>
+          <p className='font-bold text-xl  text-emerald-700'>
             Welcome {currentUser?.username}!
           </p>
         </div>
-
+        <div>
+          <span className='text-3xl  text-emerald-700 px-2 py-1  font-bold'>
+            {businessName} 
+          </span>
+        </div>
         {/* refresh, wifi, Mode Toggle */}
         <div className='flex items-center gap-3 ml-4'>
           <button

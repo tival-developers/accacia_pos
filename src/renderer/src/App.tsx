@@ -1,18 +1,4 @@
-// import { PinPad } from './components/auth/pinPad'
-// import { Layout } from './components/layout'
-// import { useAuthStore } from './hooks/authStore'
 
-// const App = () => {
-//   const { currentUser } = useAuthStore()
-//   if (!currentUser) {
-//     return <PinPad />
-//   }
-
-//   return <Layout />
-  
-// }
-
-// export default App
 
 
 import { PinPad } from './components/auth/pinPad';

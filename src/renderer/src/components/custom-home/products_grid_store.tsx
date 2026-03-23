@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import type { Product } from 'src/shared/types/product'
 import type { Category } from 'src/shared/types/category'
 import ProductCard from './product-card'
+import { ScrollArea } from '../ui/scroll-area'
 
 // 1. Update the Props type to match Homepage
 type Props = {
@@ -17,10 +18,9 @@ export const ProductGrid = ({ items, categories, isLoading }: Props) => {
   // 1. State for selected categories
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [selectedSubcategory, setSelectedSubcategory] = useState('')
-  
 
   // 2. Filter root categories (Top Level)
-  
+
   const rootCategories = useMemo(() => {
     const safeCategories = Array.isArray(categories) ? categories : []
     return safeCategories.filter((cat) => !cat.parentId)
@@ -29,11 +29,9 @@ export const ProductGrid = ({ items, categories, isLoading }: Props) => {
   // 3. Get subcategories for the CURRENTLY selected root
   const currentSubCategories = useMemo(() => {
     if (selectedCategory === 'all') return []
-  
+
     const safeCategories = Array.isArray(categories) ? categories : []
-    return safeCategories.filter(
-      (cat) => cat.parentId === selectedCategory
-    )
+    return safeCategories.filter((cat) => cat.parentId === selectedCategory)
   }, [categories, selectedCategory])
 
   // 4. Filter the actual products shown in the grid
@@ -52,30 +50,32 @@ export const ProductGrid = ({ items, categories, isLoading }: Props) => {
   }, [items, selectedCategory, selectedSubcategory, currentSubCategories])
 
   return (
-    <div className='flex flex-col gap-4 p-4'>
+    <div className='flex h-full flex-col gap-4 p-4 overflow-hidden'>
       {/* MAIN CATEGORIES */}
-      <Tabs
-        value={selectedCategory}
-        onValueChange={(value) => {
-          setSelectedCategory(value)
-          setSelectedSubcategory('') // Reset subcategory as per your requirement
-        }}
-      >
-        <TabsList className='p-1 h-12 flex w-full gap-2 rounded-2xl bg-amber-500 text-white overflow-x-auto scrollbar-none mt-3'>
-          <TabsTrigger value='all' className='rounded-full px-6'>
-            All
-          </TabsTrigger>
-          {rootCategories.map((cat) => (
-            <TabsTrigger
-              key={cat._id}
-              value={cat._id}
-              className='rounded-full px-6'
-            >
-              {cat.name}
+      <div className='shrink-0'>
+        <Tabs
+          value={selectedCategory}
+          onValueChange={(value) => {
+            setSelectedCategory(value)
+            setSelectedSubcategory('') // Reset subcategory as per your requirement
+          }}
+        >
+          <TabsList className='p-1 h-12 flex w-full gap-2 rounded-2xl bg-gray-800 text-white overflow-x-auto scrollbar-none mt-3'>
+            <TabsTrigger value='all' className='rounded-full px-6'>
+              All
             </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+            {rootCategories.map((cat) => (
+              <TabsTrigger
+                key={cat._id}
+                value={cat._id}
+                className='rounded-full px-6 capitalize'
+              >
+                {cat.name}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      </div>
 
       {/* SUB-CATEGORIES ROW (Optional/Conditional) */}
       {currentSubCategories.length > 0 && (
@@ -92,7 +92,7 @@ export const ProductGrid = ({ items, categories, isLoading }: Props) => {
             <button
               key={sub._id}
               onClick={() => setSelectedSubcategory(sub._id)}
-              className={`px-4 py-1 rounded-full text-sm border transition-all ${
+              className={`px-4 py-1 rounded-full text-sm border transition-all capitalize ${
                 selectedSubcategory === sub._id
                   ? 'bg-black text-white'
                   : 'bg-white border-gray-200 hover:border-gray-400'
@@ -105,6 +105,7 @@ export const ProductGrid = ({ items, categories, isLoading }: Props) => {
       )}
 
       {/* THE GRID */}
+      <ScrollArea className='flex-1 pr-4'>
       <div>
         {isLoading ? (
           <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
@@ -129,6 +130,7 @@ export const ProductGrid = ({ items, categories, isLoading }: Props) => {
           </div>
         )}
       </div>
+      </ScrollArea>
     </div>
   )
 }

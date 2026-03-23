@@ -1,10 +1,9 @@
-import 'dotenv/config'
-import { app, BrowserWindow, session, shell } from 'electron'
+import { app, BrowserWindow, shell } from 'electron'
 import { join, resolve } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { registerProductsHandlers } from './db/handlers/products_handlers'
 import { setupImageHandlers } from './db/handlers/image_upload'
-import { setupSync } from './db/sync'
+//import { setupSync } from './db/sync'
 import { registerOrdersHandlers } from './db/handlers/orders_handlers'
 import { registerUsersHandlers } from './db/handlers/users_handlers'
 import { registerSupplierHandlers } from './db/handlers/suppliers_handlers'
@@ -17,17 +16,19 @@ import { registerPrinterSettingsHandlers } from './hardware/thermal'
 import { seedDefaultAdmin } from './db/handlers/rootAdmin'
 import { connectivityHandlers } from './hardware/connection_handler'
 import { registerLicensingHandlers } from './api/license'
+//import { store } from './store'
 
 /* ------------------------------------------------------------------ */
 /* ENV VALIDATION */
 /* ------------------------------------------------------------------ */
 
-//const COUCHDB_URL = process.env.COUCHDB_URL
-const COUCHDB_URL = process.env.MAIN_VITE_COUCHDB_URL
 
-if (!COUCHDB_URL) {
-  throw new Error('❌ Missing required env var: COUCHDB_URL')
-}
+// implement later
+// const COUCHDB_URL = store.get('couchdbUrl')
+
+// if (!COUCHDB_URL) {
+//   throw new Error('❌ CouchDB URL not configured')
+// }
 
 /* ------------------------------------------------------------------ */
 /* WINDOW REGISTRY (Multi-window ready) */
@@ -48,6 +49,8 @@ function createMainWindow(): BrowserWindow {
   const window = new BrowserWindow({
     width: 1024,
     height: 768,
+    minWidth: 800,
+    minHeight: 600,
     show: false,
     autoHideMenuBar: true,
     icon: join(import.meta.dirname, '../../resources/icon.png'),
@@ -109,15 +112,15 @@ async function bootstrapApp(): Promise<void> {
     createMainWindow()
 
     // 4. Background sync (broadcast to ALL windows)
-    setupSync({
-      send: (channel: string, payload: unknown) => {
-        for (const window of windows) {
-          if (!window.isDestroyed()) {
-            window.webContents.send(channel, payload)
-          }
-        }
-      },
-    })
+    // setupSync({
+    //   send: (channel: string, payload: unknown) => {
+    //     for (const window of windows) {
+    //       if (!window.isDestroyed()) {
+    //         window.webContents.send(channel, payload)
+    //       }
+    //     }
+    //   },
+    // })
 
     // 5. Dev shortcuts
     app.on('browser-window-created', (_, window) => {
@@ -145,19 +148,19 @@ app.on('activate', () => {
 /* LOGOUT ON QUIT */
 /* ------------------------------------------------------------------ */
 
-app.on('will-quit', () => {
-  // Clear storage for the default session
-  session.defaultSession
-    .clearStorageData({
-      storages: ['cookies', 'localstorage', 'indexdb', 'cachestorage'],
-    })
-    .then(() => {
-      console.log('Successfully cleared session data on quit')
-    })
-    .catch((err) => {
-      console.error('Failed to clear session data:', err)
-    })
-})
+// app.on('will-quit', () => {
+//   // Clear storage for the default session
+//   session.defaultSession
+//     .clearStorageData({
+//       storages: ['cookies', 'localstorage', 'indexdb', 'cachestorage'],
+//     })
+//     .then(() => {
+//       console.log('Successfully cleared session data on quit')
+//     })
+//     .catch((err) => {
+//       console.error('Failed to clear session data:', err)
+//     })
+// })
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit()

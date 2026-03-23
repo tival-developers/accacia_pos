@@ -112,7 +112,7 @@ export function CategoryForm({
           <input
             {...register('name', { required: 'Name is required' })}
             onChange={handleNameChange}
-            className='w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-orange-500 outline-none'
+            className='w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-orange-500 outline-none capitalize'
             placeholder={
               parentCategory
                 ? 'e.g. IPA, Stout, Lager'

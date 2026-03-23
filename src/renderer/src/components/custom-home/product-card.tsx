@@ -15,7 +15,7 @@ export default function ProductCard({ product }: { product: Product }) {
         </div>
         <div className='p-4 space-y-1.5 relative'>
           <div className='flex items-center'>
-            <h3 className='text-sm font-medium leading-tight line-clamp-2 mr-2'>
+            <h3 className='text-sm font-medium leading-tight line-clamp-2 mr-2 capitalize'>
               {product.name}
             </h3>
           </div>
